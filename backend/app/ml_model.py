@@ -54,6 +54,8 @@ def _level(p: float) -> str:
 
 
 def predict(req: PredictRequest) -> MLResult:
+    if req.ap_hi is None:
+        return MLResult(available=False, message="Эрсдэлийн загварт цусны даралт шаардлагатай. Даралтаа хэмжүүлээд нэмбэл загварын дүн гарна.")
     model = load_model()
     if model is None:
         return MLResult(available=False, message=NOT_CONNECTED)

@@ -55,5 +55,19 @@ class Predict(unittest.TestCase):
             self.assertIsNone(r.probability)
 
 
+class NoBP(unittest.TestCase):
+    def test_bp_optional(self):
+        req = PredictRequest(**{**OK, "ap_hi": None, "ap_lo": None})
+        inds = {i.key: i for i in indicators.compute(req)}
+        self.assertEqual(inds["bp"].status, "info")
+        r = ml_model.predict(req)
+        self.assertFalse(r.available)
+        self.assertIn("даралт", r.message)
+
+    def test_half_bp_rejected(self):
+        with self.assertRaises(ValidationError):
+            PredictRequest(**{**OK, "ap_lo": None})
+
+
 if __name__ == "__main__":
     unittest.main()

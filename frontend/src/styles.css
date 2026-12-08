@@ -559,3 +559,23 @@ h1, h2, h3, h4, p { margin: 0; }
 .chat-layer .chat-popup .chatpanel { flex: 1; height: auto; min-height: 0; width: 100%; }
 .chat-layer .chat-popup .cp-head { flex: none; }
 .chat-layer .chat-popup .chat-body { min-height: 0; }
+/* ===== v3: даралтгүй үргэлжлүүлэх, Тайлбар хуудас, чат засвар ===== */
+.btn.accent { background: var(--teal); color: #fff; }
+.btn.accent:hover { transform: translateY(-2px); }
+.skipbp { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; cursor: pointer; }
+.skipbp input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); flex: none; }
+.skipbp b { display: block; }
+.skipbp small { display: block; color: var(--ink2); margin-top: 2px; line-height: 1.45; }
+.bp-grid.dim { opacity: .45; pointer-events: none; }
+.learn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.learn-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: 20px; transition: .2s; color: var(--ink); }
+.learn-card:hover { transform: translateY(-3px); border-color: var(--teal); box-shadow: 0 18px 30px -20px rgba(15, 76, 92, .5); }
+.learn-card b { font-size: 17px; }
+.learn-card small { color: var(--ink2); line-height: 1.5; }
+.learn-card .more { margin-top: auto; color: var(--teal); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+a.helpcard { text-decoration: none; }
+/* чат: өргөн агшилт, chip тасрахаас сэргийлнэ */
+.chat-empty { width: 100%; min-width: 0; box-sizing: border-box; }
+.chat-body { overflow-x: hidden; min-height: 0; }
+.cp-head, .chatpanel .composer { flex: none; }
+.chip.big { max-width: 100%; white-space: normal; text-align: left; }

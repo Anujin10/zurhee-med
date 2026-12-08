@@ -9,6 +9,7 @@ import Result from "./pages/Result.jsx";
 import Me from "./pages/Me.jsx";
 import Advisor from "./pages/Advisor.jsx";
 import About from "./pages/About.jsx";
+import Learn from "./pages/Learn.jsx";
 import * as auth from "./auth.js";
 import { useAuth, useChat } from "./hooks.js";
 import { contextFromInput, store } from "./lib.js";
@@ -47,6 +48,7 @@ export default function App() {
   else if (route === "/result") page = <Result result={result} user={a.user} onLogin={openAuth} chat={chat} fromHistory={fromHistory} key={result ? JSON.stringify(result.input) : "x"} />;
   else if (route === "/me") page = <Me user={a.ready ? a.user : undefined} onLogin={openAuth} onOpen={(r) => showResult(r, true)} />;
   else if (route === "/advisor") page = <Advisor chat={chat} hasContext={!!result} />;
+  else if (route === "/learn") page = <Learn openHelp={setHelp} />;
   else if (route === "/about") page = <About />;
   else page = <Home chat={chat} />;
 

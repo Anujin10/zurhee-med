@@ -23,6 +23,7 @@ export function headline(inds) {
 function nextSteps(inds) {
   const m = Object.fromEntries(inds.map((i) => [i.key, i]));
   const s = [];
+  if (m.bp?.status === "info") s.push({ t: "Даралтаа эмийн сан эсвэл өрхийн эмнэлэгт хэмжүүлээрэй", q: "Цусны даралтыг хаана хэмжүүлэх вэ?" });
   if (m.bp?.status === "high") s.push({ t: "Даралтаа тайван байдалд давтан хэмжиж, эмчид үзүүлээрэй", q: "Цусны даралт хэдээс дээш бол өндөр гэж үздэг вэ?" });
   else if (m.bp?.status === "watch") s.push({ t: "Даралтаа тогтмол хэмжиж байгаарай", q: "Цусны даралтыг яаж хэмжих вэ?" });
   if (m.smoke?.status === "high") s.push({ t: "Тамхинаас гарах нь зүрхний эрсдэлийг хурдан бууруулдаг", q: "Тамхинаас гарсны дараа зүрхний эрсдэл хэрхэн буурдаг вэ?" });
@@ -137,6 +138,9 @@ export default function Result({ result, user, onLogin, chat, fromHistory }) {
       </section>
 
       <div className="cta-row center">
+        {data.indicators.some((i) => i.key === "bp" && i.status === "info") && (
+          <a className="btn accent" href="#/check" onClick={() => { try { const d = JSON.parse(sessionStorage.getItem("zm_draft")) || {}; const i = result.input; sessionStorage.setItem("zm_draft", JSON.stringify({ step: 1, f: { age: String(i.age), gender: i.gender, height: String(i.height), weight: String(i.weight), ap_hi: "", ap_lo: "", cholesterol: i.cholesterol, gluc: i.gluc, smoke: i.smoke, alco: i.alco, active: i.active, bp_skip: false } })); } catch { /* ignore */ } }}><Icon name="plus" size={16} /> Даралтаа нэмэх</a>
+        )}
         <a className="btn ghost" href="#/check"><Icon name="refresh" size={16} /> Дахин шалгах</a>
         <button className="btn primary" onClick={() => chat.setOpen(true)}><Icon name="chat" size={16} /> AI-аас асуух</button>
       </div>

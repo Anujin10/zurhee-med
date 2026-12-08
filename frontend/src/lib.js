@@ -2,7 +2,7 @@ export const bmi = (h, w) => (h > 0 ? w / ((h / 100) ** 2) : 0);
 
 export function contextFromInput(i) {
   if (!i) return "";
-  return `Нас ${i.age}, БЖИ ${bmi(i.height, i.weight).toFixed(1)}, даралт ${i.ap_hi}/${i.ap_lo}, ` +
+  return `Нас ${i.age}, БЖИ ${bmi(i.height, i.weight).toFixed(1)}, даралт ${i.ap_hi != null ? `${i.ap_hi}/${i.ap_lo}` : "мэдэгдэхгүй"}, ` +
     `холестерин ангилал ${i.cholesterol}/3, глюкоз ангилал ${i.gluc}/3, тамхи ${i.smoke ? "тийм" : "үгүй"}, ` +
     `архи ${i.alco ? "тийм" : "үгүй"}, хөдөлгөөн ${i.active ? "идэвхтэй" : "бага"}`;
 }

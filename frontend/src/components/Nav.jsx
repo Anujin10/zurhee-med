@@ -4,6 +4,7 @@ import Icon from "./Icon.jsx";
 export const LINKS = [
   { to: "/", label: "Нүүр", icon: "home" },
   { to: "/check", label: "Эрсдэл шалгах", short: "Шалгах", icon: "pulse" },
+  { to: "/learn", label: "Тайлбар", icon: "help" },
   { to: "/advisor", label: "AI зөвлөх", icon: "chat" },
   { to: "/about", label: "Төслийн тухай", short: "Тухай", icon: "info" },
 ];

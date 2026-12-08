@@ -9,8 +9,8 @@ class PredictRequest(BaseModel):
     gender: Literal["female", "male"]
     height: float = Field(ge=120, le=220, description="Өндөр (см)")
     weight: float = Field(ge=30, le=250, description="Жин (кг)")
-    ap_hi: int = Field(ge=70, le=250, description="Дээд даралт (мм.муб)")
-    ap_lo: int = Field(ge=40, le=150, description="Доод даралт (мм.муб)")
+    ap_hi: Optional[int] = Field(default=None, ge=70, le=250, description="Дээд даралт (мм.муб). Хэмжээгүй бол null")
+    ap_lo: Optional[int] = Field(default=None, ge=40, le=150, description="Доод даралт (мм.муб). Хэмжээгүй бол null")
     cholesterol: Literal[1, 2, 3] = Field(description="1 хэвийн, 2 хэвийнээс дээш, 3 маш өндөр")
     gluc: Literal[1, 2, 3] = Field(description="1 хэвийн, 2 хэвийнээс дээш, 3 маш өндөр")
     smoke: bool
@@ -19,7 +19,9 @@ class PredictRequest(BaseModel):
 
     @model_validator(mode="after")
     def _bp_order(self):
-        if self.ap_hi <= self.ap_lo:
+        if (self.ap_hi is None) != (self.ap_lo is None):
+            raise ValueError("Дээд ба доод даралтыг хамт оруулна уу (эсвэл хоёуланг нь хоосон үлдээнэ үү)")
+        if self.ap_hi is not None and self.ap_hi <= self.ap_lo:
             raise ValueError("Дээд даралт доод даралтаас их байх ёстой")
         return self
 

@@ -4,7 +4,7 @@ import { predict } from "../api.js";
 import { bmi, store } from "../lib.js";
 
 const EMPTY = { age: "", gender: "", height: "", weight: "", ap_hi: "", ap_lo: "",
-  cholesterol: null, gluc: null, smoke: null, alco: null, active: null };
+  cholesterol: null, gluc: null, smoke: null, alco: null, active: null, bp_skip: false };
 const SAMPLE = { age: "52", gender: "male", height: "176", weight: "92", ap_hi: "146", ap_lo: "92",
   cholesterol: 2, gluc: 1, smoke: true, alco: false, active: false };
 
@@ -32,7 +32,7 @@ function Seg({ value, onChange, options, label }) {
   );
 }
 
-function NumberField({ label, unit, value, onChange, min, max, step = 1, placeholder, error, hint, big, onHelp, helpLabel }) {
+function NumberField({ label, unit, value, onChange, min, max, step = 1, placeholder, error, hint, big, onHelp, helpLabel, disabled }) {
   const n = Number(value);
   const bump = (d) => {
     const base = value === "" ? Number(placeholder) || min : n;
@@ -46,7 +46,7 @@ function NumberField({ label, unit, value, onChange, min, max, step = 1, placeho
       </div>
       <div className={`stepper-input ${big ? "big" : ""}`}>
         <button type="button" onClick={() => bump(-step)} aria-label={`${label} багасгах`}><Icon name="minus" size={16} /></button>
-        <input id={`f-${label}`} type="number" inputMode="decimal" value={value} placeholder={placeholder}
+        <input id={`f-${label}`} type="number" disabled={disabled} inputMode="decimal" value={value} placeholder={placeholder}
           min={min} max={max} onChange={(e) => onChange(e.target.value)} />
         <span className="unit">{unit}</span>
         <button type="button" onClick={() => bump(step)} aria-label={`${label} нэмэгдүүлэх`}><Icon name="plus" size={16} /></button>
@@ -73,7 +73,7 @@ function validate(step, f) {
     if (!(n("height") >= 120 && n("height") <= 220)) e.height = "120–220 см хооронд";
     if (!(n("weight") >= 30 && n("weight") <= 250)) e.weight = "30–250 кг хооронд";
   }
-  if (step === 1) {
+  if (step === 1 && !f.bp_skip) {
     if (!(n("ap_hi") >= 70 && n("ap_hi") <= 250)) e.ap_hi = "70–250 хооронд";
     if (!(n("ap_lo") >= 40 && n("ap_lo") <= 150)) e.ap_lo = "40–150 хооронд";
     if (!e.ap_hi && !e.ap_lo && n("ap_hi") <= n("ap_lo")) e.ap_hi = "Дээд даралт доод даралтаас их байх ёстой";
@@ -118,7 +118,7 @@ export default function Check({ onResult, openHelp }) {
     const assumed = [f.cholesterol === 0 && "cholesterol", f.gluc === 0 && "gluc"].filter(Boolean);
     const payload = {
       age: Number(f.age), gender: f.gender, height: Number(f.height), weight: Number(f.weight),
-      ap_hi: Number(f.ap_hi), ap_lo: Number(f.ap_lo), cholesterol: f.cholesterol || 1, gluc: f.gluc || 1,
+      ap_hi: f.bp_skip ? null : Number(f.ap_hi), ap_lo: f.bp_skip ? null : Number(f.ap_lo), cholesterol: f.cholesterol || 1, gluc: f.gluc || 1,
       smoke: f.smoke, alco: f.alco, active: f.active,
     };
     try {
@@ -175,11 +175,13 @@ export default function Check({ onResult, openHelp }) {
               <span><b>Цусны даралт гэж юу вэ? Яаж хэмжих вэ?</b><small>Хоёр тоо юу гэсэн үг, зөв хэмжих 5 алхам</small></span>
               <Icon name="arrow" size={18} />
             </button>
-            <div className="grid2 bp-grid">
-              <NumberField big label="Дээд даралт" unit="мм.муб" value={f.ap_hi} onChange={(v) => set("ap_hi", v)} min={70} max={250} placeholder="120" error={show.ap_hi} hint="Том тоо (систол)" />
-              <NumberField big label="Доод даралт" unit="мм.муб" value={f.ap_lo} onChange={(v) => set("ap_lo", v)} min={40} max={150} placeholder="80" error={show.ap_lo} hint="Жижиг тоо (диастол)" />
+            <div className={`grid2 bp-grid ${f.bp_skip ? "dim" : ""}`}>
+              <NumberField big label="Дээд даралт" unit="мм.муб" value={f.ap_hi} onChange={(v) => set("ap_hi", v)} min={70} max={250} placeholder="120" error={show.ap_hi} hint="Том тоо (систол)" disabled={f.bp_skip} />
+              <NumberField big label="Доод даралт" unit="мм.муб" value={f.ap_lo} onChange={(v) => set("ap_lo", v)} min={40} max={150} placeholder="80" error={show.ap_lo} hint="Жижиг тоо (диастол)" disabled={f.bp_skip} />
             </div>
-            {chip && <div className={`bp-chip ${chip.c}`}><span className="d" />{f.ap_hi}/{f.ap_lo} — {chip.t}</div>}
+            <label className="skipbp"><input type="checkbox" checked={f.bp_skip} onChange={(e) => { set("bp_skip", e.target.checked); setTouched(false); }} />
+              <span><b>Даралтаа хэмжүүлж үзээгүй / мэдэхгүй</b><small>Үргэлжлүүлж болно — гэхдээ ML дүн гарахгүй. <button type="button" className="linkbtn" onClick={(e) => { e.preventDefault(); openHelp("nobp"); }}>Хаана хэмжүүлэх вэ?</button></small></span></label>
+            {!f.bp_skip && chip && <div className={`bp-chip ${chip.c}`}><span className="d" />{f.ap_hi}/{f.ap_lo} — {chip.t}</div>}
             <aside className="tip"><Icon name="info" size={18} /><span>Хамгийн сүүлд хэмжсэн даралтаа оруулна уу. Хэмжигч байхгүй бол эмийн сан эсвэл өрхийн эмнэлэгт хэмжүүлнэ. <button type="button" className="linkbtn" onClick={() => openHelp("bp")}>Дэлгэрэнгүй</button></span></aside>
           </>
         )}

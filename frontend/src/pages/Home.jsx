@@ -88,6 +88,14 @@ export default function Home({ chat }) {
         </article>
       </section>
 
+      <section className="section">
+        <a className="helpcard" href="#/learn">
+          <span className="hc-ic"><Icon name="help" size={22} /></span>
+          <span><b>Цусны даралт, холестерин, глюкозыг яаж хэмжих вэ?</b><small>Хэмжих багаж байхгүй бол юу хийхийг ч тайлбарласан</small></span>
+          <Icon name="arrow" size={18} />
+        </a>
+      </section>
+
       <section className="sos-strip">
         <Icon name="alert" size={22} />
         <div>

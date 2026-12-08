@@ -74,15 +74,15 @@ export default function Me({ user, onLogin, onOpen }) {
           <div className="trend-grid">
             <article className="card trend">
               <span className="t-label">Дээд даралт</span>
-              <b>{latest.input.ap_hi}<small> мм.муб</small></b>
-              {prev && <Delta a={latest.input.ap_hi} b={prev.input.ap_hi} />}
-              <Sparkline values={asc.map((r) => r.input.ap_hi)} color="var(--coral)" />
+              <b>{latest.input.ap_hi ?? "—"}<small> мм.муб</small></b>
+              {prev && latest.input.ap_hi != null && prev.input.ap_hi != null && <Delta a={latest.input.ap_hi} b={prev.input.ap_hi} />}
+              <Sparkline values={asc.filter((r) => r.input.ap_hi != null).map((r) => r.input.ap_hi)} color="var(--coral)" />
             </article>
             <article className="card trend">
               <span className="t-label">Доод даралт</span>
-              <b>{latest.input.ap_lo}<small> мм.муб</small></b>
-              {prev && <Delta a={latest.input.ap_lo} b={prev.input.ap_lo} />}
-              <Sparkline values={asc.map((r) => r.input.ap_lo)} color="var(--coral)" />
+              <b>{latest.input.ap_lo ?? "—"}<small> мм.муб</small></b>
+              {prev && latest.input.ap_lo != null && prev.input.ap_lo != null && <Delta a={latest.input.ap_lo} b={prev.input.ap_lo} />}
+              <Sparkline values={asc.filter((r) => r.input.ap_lo != null).map((r) => r.input.ap_lo)} color="var(--coral)" />
             </article>
             <article className="card trend">
               <span className="t-label">Биеийн жингийн индекс</span>
@@ -100,7 +100,7 @@ export default function Me({ user, onLogin, onOpen }) {
                 <li key={r.id} className={`h-item ${worst}`}>
                   <button className="h-main" onClick={() => onOpen({ input: r.input, data: { indicators: r.indicators, ml: r.ml }, assumed: r.input._assumed || [] })}>
                     <span className="h-date">{fmt(r.created_at)}</span>
-                    <span className="h-vals"><b>{r.input.ap_hi}/{r.input.ap_lo}</b> · БЖИ {bmi(r.input.height, r.input.weight).toFixed(1)} · {r.input.age} нас</span>
+                    <span className="h-vals"><b>{r.input.ap_hi != null ? `${r.input.ap_hi}/${r.input.ap_lo}` : "Даралтгүй"}</b> · БЖИ {bmi(r.input.height, r.input.weight).toFixed(1)} · {r.input.age} нас</span>
                     <span className={`pill ${worst}`}>{worst === "high" ? "Анхаарах" : worst === "watch" ? "Бага анхаарах" : "Хэвийн"}</span>
                     <Icon name="arrow" size={16} />
                   </button>

@@ -24,7 +24,11 @@ def compute(req: PredictRequest) -> list[Indicator]:
     out.append(Indicator(key="bmi", label="Биеийн жингийн индекс", value=f"{b:.1f}", status=s, note=n))
 
     hi, lo = req.ap_hi, req.ap_lo
-    if hi >= 180 or lo >= 120:
+    if hi is None:
+        s, n = "info", "Даралтаа хэмжүүлээгүй байна. Эмийн сан, эмнэлэг, өрхийн эрүүл мэндийн төвд хэмжүүлж болно — хэмжсэний дараа ML үнэлгээ гарна."
+        hi, lo = 0, 0
+        out.append(Indicator(key="bp", label="Цусны даралт", value="Хэмжээгүй", status=s, note=n))
+    elif hi >= 180 or lo >= 120:
         s, n = "high", "Маш өндөр. Хэрэв шинж тэмдэг (цээж өвдөх, хүчтэй толгой өвдөх, амьсгал давчдах) байвал 103, эс бөгөөс удахгүй эмчид хандана уу."
     elif hi >= 140 or lo >= 90:
         s, n = "high", "ДЭМБ-ын 140/90 босгоос дээш. Давтан хэмжиж, эмчээр шалгуулах нь зүйтэй."
@@ -32,7 +36,8 @@ def compute(req: PredictRequest) -> list[Indicator]:
         s, n = "watch", "Босгод ойр. Тогтмол хэмжиж, амьдралын хэв маягаа анхаараарай."
     else:
         s, n = "ok", "140/90-ээс доош байна."
-    out.append(Indicator(key="bp", label="Цусны даралт", value=f"{hi}/{lo} мм.муб", status=s, note=n))
+    if req.ap_hi is not None:
+        out.append(Indicator(key="bp", label="Цусны даралт", value=f"{hi}/{lo} мм.муб", status=s, note=n))
 
     out.append(Indicator(
         key="cholesterol", label="Холестерин (ангилал)", value=CHOL[req.cholesterol],
@@ -61,7 +66,8 @@ def compute(req: PredictRequest) -> list[Indicator]:
 
 def context_summary(req: PredictRequest) -> str:
     """AI зөвлөхөд өгөх товч (нэргүй) тойм."""
-    return (f"Нас {req.age}, БЖИ {bmi(req.height, req.weight):.1f}, даралт {req.ap_hi}/{req.ap_lo}, "
+    bp = f"{req.ap_hi}/{req.ap_lo}" if req.ap_hi is not None else "мэдэгдэхгүй"
+    return (f"Нас {req.age}, БЖИ {bmi(req.height, req.weight):.1f}, даралт {bp}, "
             f"холестерин ангилал {req.cholesterol}/3, глюкоз ангилал {req.gluc}/3, "
             f"тамхи {'тийм' if req.smoke else 'үгүй'}, архи {'тийм' if req.alco else 'үгүй'}, "
             f"хөдөлгөөн {'идэвхтэй' if req.active else 'бага'}")
