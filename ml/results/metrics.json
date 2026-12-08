@@ -1,0 +1,7 @@
+{
+ "best": "Gradient Boosting",
+ "model_file": "ml\\model\\cardio_model.joblib",
+ "size_mb": 0.1,
+ "n_train": 54868,
+ "n_test": 13718
+}

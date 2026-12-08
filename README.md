@@ -44,6 +44,15 @@ npm run dev              # http://localhost:5173
 3. `cd backend && python scripts/ingest.py --dry-run` (chunk тоо шалгах) → `python scripts/ingest.py` (embedding → Supabase; давтан ажиллуулахад давхардахгүй).
 4. `/health` дээр `"retrieval": "supabase_pgvector"` болсон эсэхийг шалгана.
 
+## 3b. Өгөгдөл ба ML загвар
+**Өгөгдөл:** Kaggle, [Cardiovascular Disease dataset](https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset) (Svetlana Ulianova), ~70,000 мөр, 12 багана, зорилтот хувьсагч `cardio`. Kaggle хуудсан дээрх лиценз «Unknown» тул өгөгдлийг зөвхөн сургалт, судалгаанд ашиглаж, repo-д оруулаагүй, дахин түгээхгүй. Дутуу утга, давхардал, outlier-ыг `ml/train.py` шалгаж цэвэрлэнэ (`ml/results/data_summary.txt`).
+
+**Загварууд** (`python ml/train.py`): Logistic Regression, Random Forest, Gradient Boosting. Шилдгийг train дээрх 5-fold CV ROC-AUC-аар сонгосон.
+
+(энд model_comparison.md-ийн хүснэгтийг хуулна)
+
+Графикууд: `ml/results/eda_*.png`, `ml/results/model_*.png`.
+
 ## 4. Environment variables
 Backend: `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ML_MODEL_PATH`, `CORS_ORIGINS` · Frontend: `VITE_API_URL`
 

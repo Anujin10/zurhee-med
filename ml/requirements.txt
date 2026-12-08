@@ -1,0 +1,2 @@
+# backend/requirements.txt-ийн дээр нэмэх (зөвхөн сургалтад)
+matplotlib>=3.7

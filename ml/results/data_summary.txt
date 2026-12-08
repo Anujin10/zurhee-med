@@ -1,0 +1,13 @@
+Анхны хэмжээ: 70,000 мөр × 13 багана
+Баганууд: id, age, gender, height, weight, ap_hi, ap_lo, cholesterol, gluc, smoke, alco, active, cardio
+Дутуу утга: байхгүй
+Давхардсан мөр устгасан: 24
+  outlier — ap_hi 70-250 биш: 229
+  outlier — ap_lo 40-150 биш: 1,034
+  outlier — ap_hi <= ap_lo: 1,236
+  outlier — өндөр 120-220см биш: 53
+  outlier — жин 30-250кг биш: 7
+  outlier — нас 18-100 биш: 0
+Outlier устгасны дараа: 68,586 мөр (устгасан 1,390, 2.0%)
+Ангийн тэнцвэр: cardio=0 50.5%, cardio=1 49.5%
+Тайлбар: cholesterol, gluc нь лабын тоо БИШ, 1-3 ангилал; smoke/alco/active нь өөрийн мэдүүлэг.
