@@ -1,0 +1,17 @@
+# secrets
+.env
+*.env
+!.env.example
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# node
+node_modules/
+dist/
+# ML artefacts (large) — модель файлыг багаараа тохирч оруулна
+ml/model/*.joblib
+*.log
+.DS_Store
