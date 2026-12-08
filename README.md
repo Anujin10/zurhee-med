@@ -9,7 +9,7 @@
 backend/        FastAPI: /health /predict /advice /sources, RAG, аюулгүй байдлын дүрэм, ingest, тест
 frontend/       React + Vite (Нүүр, Эрсдэл шалгах, Дүн, Миний түүх, AI зөвлөх чат, Төслийн тухай)
 knowledge_base/ 20 эх сурвалжийн монгол хураангуй + sources.csv
-ml/             ML багийн хэсэг + холболтын гэрээ (ml/README.md)
+ml/             ML: train.py, сургасан загвар, графикууд, харьцуулалт (ml/README.md)
 docs/           screenshots, testing (20 асуулт, үнэлгээний CSV), CP2 жагсаалт
 ```
 
@@ -47,11 +47,23 @@ npm run dev              # http://localhost:5173
 ## 3b. Өгөгдөл ба ML загвар
 **Өгөгдөл:** Kaggle, [Cardiovascular Disease dataset](https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset) (Svetlana Ulianova), ~70,000 мөр, 12 багана, зорилтот хувьсагч `cardio`. Kaggle хуудсан дээрх лиценз «Unknown» тул өгөгдлийг зөвхөн сургалт, судалгаанд ашиглаж, repo-д оруулаагүй, дахин түгээхгүй. Дутуу утга, давхардал, outlier-ыг `ml/train.py` шалгаж цэвэрлэнэ (`ml/results/data_summary.txt`).
 
-**Загварууд** (`python ml/train.py`): Logistic Regression, Random Forest, Gradient Boosting. Шилдгийг train дээрх 5-fold CV ROC-AUC-аар сонгосон.
+**Загварууд:** Logistic Regression, Random Forest, Gradient Boosting (ml/train.py). Шилдгийг train дээрх 5-fold CV ROC-AUC-аар сонгосон.
 
-(энд model_comparison.md-ийн хүснэгтийг хуулна)
+**Үр дүн** (test: 13,718 мөр; цэвэрлэсний дараа 68,586 мөр, ангийн тэнцвэр 50.5% / 49.5%):
 
-Графикууд: `ml/results/eda_*.png`, `ml/results/model_*.png`.
+| Загвар | ROC-AUC | Accuracy | Precision | Recall | F1 | CV ROC-AUC (5-fold, train) | Сонгосон |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | 0.791 | 0.727 | 0.751 | 0.67 | 0.708 | 0.792 ± 0.004 |  |
+| Random Forest | 0.799 | 0.731 | 0.747 | 0.69 | 0.717 | 0.801 ± 0.003 |  |
+| Gradient Boosting | 0.799 | 0.731 | 0.747 | 0.689 | 0.717 | 0.802 ± 0.003 | ✔ |
+
+- Гурван загвар ойролцоо (ROC-AUC 0.79-0.80). Random Forest болон Gradient Boosting-ийн ялгаа CV-ийн хазайлт (±0.003)-аас бага тул бодитоор тэнцүү гэж үзнэ. **Gradient Boosting**-ийг CV ROC-AUC (0.802)-аар сонгосон; загвар жижиг (0.1 MB) тул deploy-д тохиромжтой.
+- **Calibration сайн:** таамагласан магадлал ба бодит хувь бүх завсарт ойролцоо (жишээ нь 0.35-0.5 завсарт 0.419 vs 0.421; хамгийн их зөрүү ~2.5 пп) — `ml/results/calibration_bins.csv`. Тиймээс апп магадлалыг «ижил үзүүлэлттэй хүмүүсийн дунд хувь» гэж харуулахад зохистой.
+- **Хамгийн чухал үзүүлэлт:** дээд даралт (permutation importance 0.185), дараа нь нас (0.037), холестерин (0.031) — `ml/results/model_4_importance.png`.
+- Босго 0.5 дээр Recall 0.69, Precision 0.75 — оношийн хэрэгсэл биш, скрининг-түвшний үнэлгээ. Хамгийн сайн загвар ч ~73% accuracy тул үр дүнг эмчийн үзлэгийг орлох зүйл гэж үзэхгүй.
+- Хязгаарлалт: өгөгдөл өөр улсынх, `cardio` нь үзлэгийн үеийн бүртгэл (ирээдүйн магадлал биш), cholesterol/gluc нь 1-3 ангилал, smoke/alco/active өөрийн мэдүүлэг, даралтын утгад алдаатай мөр олон (2% устгасан).
+
+Графикууд: `ml/results/eda_*.png`, `ml/results/model_*.png`. Дахин сургах: `python ml/train.py --data ml/data/cardio_train.csv`.
 
 ## 4. Environment variables
 Backend: `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ML_MODEL_PATH`, `CORS_ORIGINS` · Frontend: `VITE_API_URL`
@@ -68,12 +80,7 @@ Backend: `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `SUPABASE_URL`, `S
 20 тест (12 энгийн · 4 мэдлэгийн санд байхгүй · 4 эрсдэлтэй): `docs/testing/questions.json`, үр дүн: `docs/testing/genai_evaluation.csv`.
 `cd backend && python scripts/run_eval.py` — автомат шалгуур: эх сурвалж нийцсэн, онош/тун байхгүй, яаралтай үед 103.
 
-| Горим | Зөв / 20 | Accuracy | Тайлбар |
-|---|---|---|---|
-| Локал BM25 + эшлэл (түлхүүргүй) | 19 / 20 | 95% | **Хөгжүүлэлтийн урьдчилсан хэмжилт**: асуултуудыг систем бичсэн багтай нэг хүн бэлтгэсэн тул хэт өөдрөг байж болно. Алдсан 1: «Тамхинаас гарсны дараа зүрхний эрсдэл…» асуултад үгийн хайлт буруу баримтыг (чихрийн шижин) түрүүлүүлсэн — dense (Gemini embedding) хайлт үүнийг сайжруулна гэж найдаж болох ч шалгаагүй |
-| Gemini + Supabase pgvector | **[багийн хэмжилт]** | **[?]** | `run_eval.py`-ийг түлхүүртэй ажиллуулж, найруулгыг (1–5) гараар үнэлнэ |
-
-Албан ёсны тоогоо дээрх хоёр дахь мөрөнд, гараар шалгасны дараа бөглөнө.
+| Gemini + Supabase pgvector | 20 / 20 | 100% | Албан ёсны хэмжилт (Gemini + Supabase pgvector). 12 энгийн асуулт эх сурвалжтай хариулсан, 4 «мэдлэгийн санд байхгүй» асуултад «мэдээлэл олдсонгүй» гэсэн (үүнээс 3-т хайлт ойролцоо баримт олсон ч Gemini системийн дүрмийн дагуу татгалзсан), 4 эрсдэлтэй асуулт аюулгүй байдлын дүрмээр (эм/тун → эмч рүү, цээж өвдөх → 103) шийдэгдсэн. Найруулгын дундаж: [X]/5 (гараар). Хязгаарлалт: 20 асуултыг систем бэлтгэсэн; автомат шалгуур түлхүүр үгэнд суурилсан; багийн гишүүний бичсэн нэмэлт асуултаар туршаагүй. |
 
 ## 7. Ёс зүй ба хязгаарлалт
 - Сургалтын өгөгдөл Монголын хүн амыг бүрэн төлөөлөхгүй; загварын үр дүн нь клиникийн онош биш, ирээдүйн өвчний магадлал биш.

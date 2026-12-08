@@ -5,8 +5,7 @@ pydantic>=2.5
 google-genai>=1.0
 supabase>=2.4
 pypdf>=4.0
-# ML model loading (the teammate's trained pipeline)
-scikit-learn>=1.3
+# ML загвар (ml/train.py-аар сургасан pipeline). Сургасан хувилбартай ижил байх ёстой
 joblib>=1.3
 pandas>=2.0
 numpy>=1.26
