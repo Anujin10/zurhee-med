@@ -401,7 +401,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .progress i.now { background: var(--coral); }
 .stepper-input { display: flex; align-items: center; background: #fffdfa; border: 1.5px solid var(--line); border-radius: 16px; padding: 4px; transition: .2s; }
 .stepper-input:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15, 76, 92, .12); }
-.stepper-input input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 22px; font-weight: 700; text-align: center; padding: 10px 4px; color: var(--ink); -moz-appearance: textfield; }
+.stepper-input input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 22px; font-weight: 700; text-align: center; padding: 10px 4px; color: var(--ink); appearance: textfield; -moz-appearance: textfield; }
 .stepper-input input::-webkit-outer-spin-button, .stepper-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper-input input:focus { outline: none; }
 .stepper-input input::placeholder { color: #c4ccd2; }
