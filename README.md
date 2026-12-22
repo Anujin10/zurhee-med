@@ -97,7 +97,7 @@ Backend: `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `SUPABASE_URL`, `S
 - Claude: код, UI, мэдлэгийн сангийн хураангуйн эхний найруулга, [танилцуулга, README-ийн засвар]
 - ChatGPT: төлөвлөлт
 
-**Багийнхны гараар шалгасан зүйл:** [жишээ нь: апп-ыг 30–60 насны 5 хүнээр туршуулсан; ...]
+**Багийнхны гараар шалгасан зүйл:** [жишээ нь: апп-ыг 30–60 насны 6 хүнээр туршуулсан; "20 баримтаас 4-ийг ДЭМБ-ын эх хуудастай тулгасан"]
 
 ## 9. Deploy (Checkpoint 3)
 Backend → Render (`render.yaml`), Frontend → Vercel (root `frontend`, Vite). Render дээр `CORS_ORIGINS`-д Vercel URL-ийг нэмнэ.
